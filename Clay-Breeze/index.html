@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClayBreeze – A Sustainable Clay-Based Air-Cooling System</title>
+<meta name="description" content="ClayBreeze: a student prototype from Sanjivani University Makerspace testing whether wetted, unglazed clay pots and two fans can cool room air. Fully built, ESP32 control running, testing next.">
+<meta property="og:title" content="ClayBreeze – Clay-Based Air-Cooling System">
+<meta property="og:description" content="30 clay pots, two fans, one ESP32. A student cooling prototype, built and ready for testing.">
+<meta property="og:image" content="images/og.jpg">
+<meta name="theme-color" content="#0E1C26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E1C26; --panel:#142633; --panel-2:#1A3140; --line:#2C4658;
+  --text:#E8EFF3; --muted:#9BB0BD; --clay:#E07B45; --clay-soft:#F3B58F; --water:#63CBE3; --ok:#7FD6A0;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--ink);color:var(--text);font:400 1.05rem/1.65 var(--body);-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:var(--clay-soft)}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+section{padding:clamp(3.5rem,8vw,6.5rem) 0}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(1.9rem,4.2vw,3rem);font-weight:800;max-width:22ch}
+h3{font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1rem;max-width:62ch}
+.lead{font-size:1.2rem;color:var(--muted)}
+.sec-intro{margin-top:1rem;color:var(--muted)}
+.alt{background:var(--panel)}
+
+nav{position:sticky;top:0;z-index:20;background:rgba(14,28,38,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:56px}
+.brand{font-family:var(--display);font-weight:800;font-size:1.2rem;color:var(--text);text-decoration:none}
+.brand b{color:var(--clay)}
+nav ul{display:flex;gap:1.3rem;list-style:none;margin:0;padding:0;font-size:.93rem}
+nav ul a{color:var(--muted);text-decoration:none}
+nav ul a:hover{color:var(--text)}
+@media(max-width:900px){nav ul li:not(:last-child){display:none}}
+
+/* hero */
+.hero{padding-top:clamp(2.5rem,6vw,5rem);padding-bottom:clamp(3rem,6vw,5rem);background:radial-gradient(900px 480px at 85% 10%,rgba(224,123,69,.16),transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,5vw,4rem);align-items:center}
+.hero h1{font-size:clamp(3.4rem,10vw,7rem);font-weight:800;letter-spacing:-.04em}
+.hero h1 span{color:var(--clay)}
+.tag{font-family:var(--display);font-size:clamp(1.2rem,2.6vw,1.7rem);font-weight:500;color:var(--clay-soft);margin:.6rem 0 1.4rem;max-width:26ch;line-height:1.25}
+.btns{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.8rem 0}
+.btn{display:inline-block;padding:.8rem 1.3rem;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--text)}
+.btn.primary{background:var(--clay);border-color:var(--clay);color:#1B0E06}
+.btn:hover{filter:brightness(1.12)}
+.credits{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;font-size:.95rem;color:var(--muted);margin:0}
+.credits dt{color:var(--clay-soft);font-weight:600}
+.credits dd{margin:0}
+.vid{position:relative;margin:0;max-width:380px;justify-self:center;width:100%}
+.vid video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
+.vid figcaption{margin-top:.6rem;font-size:.88rem;color:var(--muted);text-align:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+
+/* quick facts */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.4rem}
+.fact{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.fact b{display:block;font-family:var(--display);font-size:2rem;line-height:1;color:var(--clay)}
+.fact span{color:var(--muted);font-size:.92rem}
+@media(max-width:760px){.facts{grid-template-columns:1fr 1fr}}
+
+/* how */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:center;margin-top:2.2rem}
+ol.steps{margin:0;padding-left:1.2rem}
+ol.steps li{margin-bottom:.9rem;padding-left:.3rem}
+ol.steps li::marker{color:var(--clay);font-weight:700}
+.diagram{background:var(--ink);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.diagram svg{width:100%;height:auto}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+  .air{stroke-dasharray:10 8;animation:flow 1.4s linear infinite}
+  .drip{animation:drip 1.8s ease-in infinite}.drip.d2{animation-delay:.6s}.drip.d3{animation-delay:1.2s}
+}
+@keyframes flow{to{stroke-dashoffset:-36}}
+@keyframes drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3rem);margin-top:2.2rem;align-items:start}
+.controls{display:grid;gap:1.4rem}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:.4rem}
+.ctl output{color:var(--clay-soft);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--clay);height:28px}
+.ctl small{color:var(--muted);display:block}
+.readout{background:var(--ink);border:1px solid var(--line);border-radius:16px;padding:1.3rem}
+.big{font-family:var(--display);font-size:clamp(2.6rem,6vw,4rem);font-weight:800;line-height:1;color:var(--water)}
+.rows{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;margin:1.2rem 0;font-size:.98rem}
+.rows dt{color:var(--muted)}.rows dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--water),var(--clay));margin:1.8rem 0 .4rem}
+.bar i{position:absolute;top:-6px;width:4px;height:26px;border-radius:2px;background:#fff;transform:translateX(-2px);transition:left .2s}
+.barlbl{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.verdict{margin-top:1rem;padding:.8rem 1rem;border-radius:10px;background:var(--panel);border-left:4px solid var(--clay)}
+@media(max-width:860px){.calc{grid-template-columns:1fr}}
+
+/* journey */
+.viewer{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(1.5rem,4vw,3rem);margin-top:2.4rem;align-items:start}
+.stages{display:flex;flex-direction:column;gap:.5rem}
+.stage{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:.9rem;align-items:center;padding:.65rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .2s,background .2s}
+.alt .stage{background:var(--ink)}
+.stage:hover{border-color:var(--clay-soft)}
+.stage:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.stage img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.stage strong{display:block;font-family:var(--display);font-size:1.05rem}
+.stage small{color:var(--muted);font-size:.85rem}
+.stage[aria-selected="true"]{border-color:var(--clay);background:var(--panel-2)}
+.stage-main{position:sticky;top:76px}
+.stage-main img{width:100%;max-height:78vh;object-fit:contain;border-radius:16px;border:1px solid var(--line);background:var(--panel);cursor:zoom-in}
+.stage-main p{margin:1rem 0 0;color:var(--muted)}
+.stage-main h3{margin-top:1rem}
+@media(max-width:860px){
+  .viewer{grid-template-columns:1fr}.stage-main{position:static;order:-1}
+  .stages{flex-direction:row;overflow-x:auto;padding-bottom:.5rem;gap:.6rem}.stage{min-width:210px}
+}
+
+/* electronics */
+.elec{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(2rem,5vw,4rem);margin-top:2.2rem;align-items:center}
+.elec img{border-radius:16px;border:1px solid var(--line);cursor:zoom-in;width:100%}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{padding:.8rem 0;border-bottom:1px solid var(--line)}
+.parts b{font-family:var(--display);display:block;font-size:1.1rem}
+.parts span{color:var(--muted)}
+@media(max-width:860px){.elec{grid-template-columns:1fr}.elec img{max-width:380px}}
+
+/* tables */
+table{width:100%;border-collapse:collapse}
+.specs th,.specs td{text-align:left;padding:.85rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
+.specs th{width:34%;font-weight:600;color:var(--clay-soft)}
+.note{font-size:.9rem;color:var(--muted);margin-top:1rem}
+
+/* insights cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2.2rem}
+.card{padding:1.3rem;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.card h3{margin-bottom:.5rem}
+.card p{color:var(--muted);margin:0;font-size:.98rem}
+.alt .card{background:var(--ink)}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem;margin-top:2.2rem}
+.gal figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gal img{width:100%;height:100%;object-fit:contain;background:#E9ECEC;cursor:zoom-in}
+.gal figcaption{padding:.7rem .9rem;font-size:.9rem;color:var(--muted)}
+.g-a{grid-column:span 7}.g-b{grid-column:span 5}.g-c{grid-column:span 5}.g-d{grid-column:span 7}.g-e{grid-column:span 12}
+@media(max-width:760px){.gal figure{grid-column:1/-1}}
+.shots{columns:3 240px;column-gap:1rem;margin-top:2.2rem}
+.shots figure{margin:0 0 1rem;break-inside:avoid;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--ink)}
+.shots img{width:100%;cursor:zoom-in}
+.shots figcaption{padding:.6rem .85rem;font-size:.88rem;color:var(--muted)}
+
+/* status & test */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);margin-top:2.2rem}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.checks .dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;margin-top:.15rem}
+.done .dot{background:var(--ok);color:#06240F}
+.next .dot{border:2px dashed var(--clay);color:var(--clay)}
+.checks small{display:block;color:var(--muted)}
+.results th,.results td{border:1px solid var(--line);padding:.65rem .8rem;text-align:left;font-size:.95rem}
+.results th{background:var(--panel);font-weight:600}
+.results td.pending{color:var(--muted);font-style:italic}
+.honest{margin-top:1.4rem;padding:1rem 1.2rem;border-left:4px solid var(--clay);background:var(--panel);border-radius:0 10px 10px 0;color:var(--muted)}
+.protocol{margin:1.4rem 0 0;padding-left:1.2rem;color:var(--muted)}
+.protocol li{margin-bottom:.5rem}.protocol li::marker{color:var(--clay);font-weight:700}
+@media(max-width:860px){.status-grid{grid-template-columns:1fr}}
+
+/* roadmap */
+.road{list-style:none;margin:2.2rem 0 0;padding:0;border-left:2px solid var(--line)}
+.road li{position:relative;padding:0 0 1.5rem 1.6rem}
+.road li::before{content:"";position:absolute;left:-7px;top:.5rem;width:12px;height:12px;border-radius:50%;background:var(--clay)}
+.road b{font-family:var(--display);font-size:1.1rem}
+.road span{display:block;color:var(--muted)}
+
+/* team */
+.team-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(2rem,5vw,4rem);align-items:center;margin-top:2.2rem}
+.team-grid img{border-radius:16px;border:1px solid var(--line);width:100%;cursor:zoom-in}
+.people{display:grid;gap:1rem}
+.person{padding:1rem 1.2rem;border:1px solid var(--line);border-radius:12px;background:var(--ink)}
+.person b{font-family:var(--display);font-size:1.15rem;display:block}
+.person span{color:var(--muted);font-size:.95rem}
+@media(max-width:860px){.team-grid{grid-template-columns:1fr}.team-grid img{max-width:420px}}
+
+footer{padding:2.5rem 0;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:space-between}
+
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh;color:var(--text)}
+dialog::backdrop{background:rgba(5,10,14,.88)}
+dialog img{max-height:88vh;max-width:96vw;border-radius:10px;margin:auto}
+dialog p{text-align:center;margin:.6rem auto 0;color:var(--muted);font-size:.92rem}
+dialog button{position:fixed;top:14px;right:14px;background:var(--clay);color:#1B0E06;border:0;border-radius:8px;padding:.5rem .9rem;font:600 1rem var(--body);cursor:pointer}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">Clay<b>Breeze</b></a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#climate">Climate check</a></li>
+      <li><a href="#build">The build</a></li>
+      <li><a href="#electronics">Electronics</a></li>
+      <li><a href="#design">CAD</a></li>
+      <li><a href="#testing">Testing</a></li>
+      <li><a href="#team">Team</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p style="color:var(--muted);margin-bottom:1rem">Group 17 &middot; Sanjivani University Makerspace</p>
+      <h1>Clay<span>Breeze</span></h1>
+      <p class="tag">A sustainable, clay-based air-cooling system</p>
+      <p class="lead">A student prototype testing whether wetted, unglazed clay pots and two rear-mounted fans can measurably cool the room air the fans blow forward through them. The prototype is fully built and its control logic is running on an ESP32. Performance testing is next, so no cooling results are claimed yet.</p>
+      <div class="btns">
+        <a class="btn primary" href="#climate">Try the climate check</a>
+        <a class="btn" href="#build">See the build</a>
+        <a class="btn" href="https://github.com/tanmay-np/Claybreeze-Sustainable-Air-Cooling" rel="noopener">GitHub repository</a>
+      </div>
+      <dl class="credits">
+        <dt>Student</dt><dd>Tanmay Nilesh Pendbhaje, FY B.Tech Mechanical Engineering, Sanjivani University</dd>
+        <dt>Project guide</dt><dd>Dr. Kiran Wakchaure</dd>
+      </dl>
+    </div>
+    <figure class="vid">
+      <video id="heroVid" src="media/walkaround.mp4" poster="images/walkaround-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Video of the finished ClayBreeze unit, shown from the front and moving closer."></video>
+      <figcaption>The finished unit in its water tray.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <div class="facts" style="grid-column:1/-1;width:100%">
+      <div class="fact"><b>30</b><span>unglazed clay pots, 6 rows of 5</span></div>
+      <div class="fact"><b>2</b><span>rear fans pushing air forward</span></div>
+      <div class="fact"><b>1</b><span>ESP32 running the control logic</span></div>
+      <div class="fact"><b>0</b><span>cooling claims until we measure them</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <h2>Cooling with clay, the old way, rebuilt as a module</h2>
+    <p class="sec-intro">Unglazed clay is porous. Water seeps into the wall, evaporates from the surface, and carries heat away. That is why water in a clay pot stays cool. ClayBreeze adds forced airflow to that idea.</p>
+    <div class="grid2">
+      <ol class="steps">
+        <li><b>Water feeds the pots.</b> A tube along the top of the frame supplies water, and a tray underneath catches the excess.</li>
+        <li><b>Clay holds the moisture.</b> All 30 pots are unglazed, so their walls stay damp.</li>
+        <li><b>Fans push air through.</b> Two fans at the rear blow room air forward through the pot array.</li>
+        <li><b>Evaporation does the cooling.</b> Air passing the wet clay picks up moisture, and the evaporation is expected to lower its temperature. This is what the testing phase will measure.</li>
+      </ol>
+      <div class="diagram">
+        <svg viewBox="0 0 520 330" role="img" aria-label="Side view diagram: water tube above, pots in the middle, two fans at the back, air flowing forward, tray below.">
+          <rect x="30" y="30" width="460" height="14" rx="7" fill="#6FB9CC" opacity=".5"/>
+          <text x="40" y="22" fill="#9BB0BD" font-size="13" font-family="sans-serif">Water supply tube</text>
+          <g fill="#63CBE3"><circle class="drip" cx="200" cy="52" r="4"/><circle class="drip d2" cx="270" cy="52" r="4"/><circle class="drip d3" cx="340" cy="52" r="4"/></g>
+          <g fill="#C8683A" stroke="#F3B58F" stroke-width="1.5">
+            <circle cx="180" cy="95" r="24"/><circle cx="260" cy="95" r="24"/><circle cx="340" cy="95" r="24"/>
+            <circle cx="180" cy="155" r="24"/><circle cx="260" cy="155" r="24"/><circle cx="340" cy="155" r="24"/>
+            <circle cx="180" cy="215" r="24"/><circle cx="260" cy="215" r="24"/><circle cx="340" cy="215" r="24"/>
+          </g>
+          <text x="140" y="262" fill="#9BB0BD" font-size="13" font-family="sans-serif">Wetted clay pots</text>
+          <rect x="30" y="274" width="460" height="10" rx="5" fill="#2C4658"/>
+          <text x="380" y="304" fill="#9BB0BD" font-size="13" font-family="sans-serif">Water tray</text>
+          <g fill="#E8EFF3"><rect x="398" y="80" width="22" height="64" rx="6"/><rect x="398" y="170" width="22" height="64" rx="6"/></g>
+          <text x="388" y="258" fill="#9BB0BD" font-size="13" font-family="sans-serif">Fans</text>
+          <g class="air" stroke="#63CBE3" stroke-width="3" fill="none" stroke-linecap="round"><path d="M392 112 H60"/><path d="M392 202 H60"/></g>
+          <path d="M72 106 L56 112 L72 118 Z M72 196 L56 202 L72 208 Z" fill="#63CBE3"/>
+          <text x="30" y="324" fill="#63CBE3" font-size="13" font-family="sans-serif">Air flows forward, through the pots</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="climate">
+  <div class="wrap">
+    <h2>Would this work where you live?</h2>
+    <p class="sec-intro">Evaporative cooling can never cool air below its wet-bulb temperature, and dry air gives it the most room to work. Enter your weather to see the theoretical limit. The effectiveness slider is an assumption you set, not a measurement from our prototype.</p>
+    <div class="calc">
+      <div class="controls">
+        <div class="ctl"><label for="t">Air temperature <output id="tO">35 °C</output></label><input id="t" type="range" min="15" max="48" step="1" value="35"></div>
+        <div class="ctl"><label for="rh">Relative humidity <output id="rhO">40 %</output></label><input id="rh" type="range" min="10" max="95" step="1" value="40"></div>
+        <div class="ctl"><label for="ef">Assumed effectiveness <output id="efO">50 %</output></label><input id="ef" type="range" min="10" max="90" step="5" value="50"><small>How much of the gap to the wet-bulb limit the pots close. Replace with a measured value after testing.</small></div>
+      </div>
+      <div class="readout" aria-live="polite">
+        <div class="big" id="outT">&ndash;</div>
+        <div style="color:var(--muted)">estimated air temperature after the pots</div>
+        <div class="bar"><i id="mark"></i></div>
+        <div class="barlbl"><span id="lblL">wet-bulb limit</span><span id="lblR">room air</span></div>
+        <dl class="rows">
+          <dt>Wet-bulb temperature (theoretical floor)</dt><dd id="wb">&ndash;</dd>
+          <dt>Estimated drop</dt><dd id="drop">&ndash;</dd>
+          <dt>Estimated humidity after the pots</dt><dd id="rhOut">&ndash;</dd>
+        </dl>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+    <p class="note">Method: wet-bulb from the Stull (2011) approximation; outlet temperature = air temperature &minus; effectiveness &times; (air temperature &minus; wet-bulb); outlet humidity from constant-enthalpy psychrometrics at sea-level pressure. Valid for roughly 5&ndash;99 % humidity. This is a theory tool, not a prediction of ClayBreeze's performance.</p>
+  </div>
+</section>
+
+<section class="alt" id="build">
+  <div class="wrap">
+    <h2>The build, step by step</h2>
+    <p class="sec-intro">From CAD model to finished unit. Select a stage to see it.</p>
+    <div class="viewer">
+      <div class="stages" role="tablist" aria-label="Build stages" id="stages"></div>
+      <div class="stage-main" aria-live="polite">
+        <img id="stageImg" src="" alt="" width="960" height="1280">
+        <h3 id="stageTitle"></h3>
+        <p id="stageText"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="electronics">
+  <div class="wrap">
+    <h2>The small brain behind the clay</h2>
+    <p class="sec-intro">A laser-cut wooden enclosure holds the control electronics, kept apart from the wet side of the unit.</p>
+    <div class="elec">
+      <img src="images/electronics-box.webp" alt="Open wooden enclosure with an ESP32 board on a perfboard, a blue temperature and humidity sensor, and blue relay modules." loading="lazy">
+      <ul class="parts">
+        <li><b>ESP32 microcontroller</b><span>Runs the control logic. It is the only part that decides when things switch.</span></li>
+        <li><b>Temperature and humidity sensor</b><span>A DHT11-style sensor sits on the side of the enclosure to read the surrounding air.</span></li>
+        <li><b>Relay modules</b><span>Low-voltage logic from the ESP32 switches the higher-power loads, so the controller never carries fan current.</span></li>
+        <li><b>Laser-cut enclosure</b><span>Finger-jointed wooden box that keeps the electronics together and away from water.</span></li>
+      </ul>
+    </div>
+    <p class="note">Check this list against your final wiring and edit it if a part differs.</p>
+  </div>
+</section>
+
+<section class="alt" id="specs">
+  <div class="wrap">
+    <h2>What it is made of</h2>
+    <table class="specs">
+      <tr><th>Frame</th><td>20 mm square steel tube, welded, then painted grey</td></tr>
+      <tr><th>Overall size</th><td>480 mm wide &times; 560 mm tall &times; 270 mm deep (from the CAD drawing)</td></tr>
+      <tr><th>Pots</th><td>30 unglazed clay pots in 6 rows of 5</td></tr>
+      <tr><th>Pot supports</th><td>Six &Oslash;12 mm rods, one per row</td></tr>
+      <tr><th>Airflow</th><td>Two fans at the rear, blowing forward through the pots</td></tr>
+      <tr><th>Water</th><td>Supply tube along the top edge, grey tray underneath</td></tr>
+      <tr><th>Control</th><td>ESP32, temperature and humidity sensor, relay modules</td></tr>
+      <tr><th>Design tools</th><td>SolidWorks parts, assembly and A3 drawing sheets</td></tr>
+    </table>
+    <p class="note">Dimensions come from the project's CAD drawing. Update this table if the final build differs.</p>
+  </div>
+</section>
+
+<section id="insights">
+  <div class="wrap">
+    <h2>Design choices worth knowing</h2>
+    <div class="cards">
+      <div class="card"><h3>Pots in a tight grid</h3><p>Thirty pots fill the 480 &times; 560 mm face, so most of the air the fans move has to pass close to wet clay.</p></div>
+      <div class="card"><h3>Open pots, exposed surface</h3><p>Every pot has an opening and sits on a rod, so air can reach its outer wall and look inside it.</p></div>
+      <div class="card"><h3>Rods, not shelves</h3><p>Pots on rods leave their whole outer surface exposed to moving air, and each one can be swapped out alone.</p></div>
+      <div class="card"><h3>Electronics kept dry</h3><p>The controller lives in its own box, away from the dripping tube and tray.</p></div>
+      <div class="card"><h3>Gravity-fed water path</h3><p>Water enters at the top and runs down through the array into the tray. No complex plumbing.</p></div>
+      <div class="card"><h3>Modular and open</h3><p>CAD, drawings and code are meant to be shared, so another team can rebuild or improve it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="design">
+  <div class="wrap">
+    <h2>Designed in SolidWorks first</h2>
+    <p class="sec-intro">The frame, the pot part (kullad) and the rods were modelled and assembled before any steel was cut.</p>
+    <div class="gal">
+      <figure class="g-a"><img src="images/cad-assembly-front.webp" alt="SolidWorks assembly, front view, showing 30 pots on six rods inside the frame." loading="lazy"><figcaption>Assembly, front view: six rods, five pots on each.</figcaption></figure>
+      <figure class="g-b"><img src="images/cad-iso-pots.webp" alt="Isometric SolidWorks view of the frame with pots mounted." loading="lazy"><figcaption>Isometric view with pots mounted.</figcaption></figure>
+      <figure class="g-c"><img src="images/cad-frame.webp" alt="SolidWorks model of the bare frame." loading="lazy"><figcaption>The bare frame model.</figcaption></figure>
+      <figure class="g-d"><img src="images/cad-dimensions.webp" alt="Dimensioned drawing: 480 by 560 mm front view, 270 mm side view, 12 mm rod diameter." loading="lazy"><figcaption>Dimensioned views: 480 &times; 560 mm face, 270 mm depth, &Oslash;12 mm rods.</figcaption></figure>
+      <figure class="g-e"><img src="images/cad-drawings.webp" alt="A3 drawing sheet of the 20 mm frame with multiple views." loading="lazy"><figcaption>A3 drawing sheet of the 20 mm frame.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="photos">
+  <div class="wrap">
+    <h2>In the workshop</h2>
+    <p class="sec-intro">Welding, fitting and painting happened in the university workshop. Click any photo to enlarge.</p>
+    <div class="shots">
+      <figure><img src="images/frame-top-view.webp" alt="Top view of the welded frame with rod ends visible." loading="lazy"><figcaption>Top view: rod ends welded in a line.</figcaption></figure>
+      <figure><img src="images/frame-rods-workshop.webp" alt="Welded frame with six rods, standing in the workshop." loading="lazy"><figcaption>Frame with all six rods, in the workshop.</figcaption></figure>
+      <figure><img src="images/frame-bare.webp" alt="Bare welded steel frame on the workshop floor." loading="lazy"><figcaption>First welded frame.</figcaption></figure>
+      <figure><img src="images/painted-fans-front.webp" alt="Painted frame with two white fans mounted at the rear." loading="lazy"><figcaption>Painted frame, both fans mounted.</figcaption></figure>
+      <figure><img src="images/painted-fans-side.webp" alt="Painted frame seen from the side with both fans visible." loading="lazy"><figcaption>Side view of the fan bay.</figcaption></figure>
+      <figure><img src="images/pots-front-clear.webp" alt="Front view of 30 clay pots mounted in the frame." loading="lazy"><figcaption>All 30 pots mounted.</figcaption></figure>
+      <figure><img src="images/assembled-tray-c.webp" alt="Finished unit in its tray with water tube and fittings." loading="lazy"><figcaption>Finished unit in its tray.</figcaption></figure>
+      <figure><img src="images/assembled-tray-b.webp" alt="Finished unit with transparent water tube along the top." loading="lazy"><figcaption>Supply tube along the top of the frame.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="testing">
+  <div class="wrap">
+    <h2>Where the project stands</h2>
+    <div class="status-grid">
+      <div>
+        <h3>Build checklist</h3>
+        <ul class="checks">
+          <li class="done"><span class="dot">&#10003;</span><div>CAD model and drawings<small>Frame, pot part, rods and assembly</small></div></li>
+          <li class="done"><span class="dot">&#10003;</span><div>Frame fabricated and painted</div></li>
+          <li class="done"><span class="dot">&#10003;</span><div>30 clay pots mounted on rods</div></li>
+          <li class="done"><span class="dot">&#10003;</span><div>Two fans fitted at the rear</div></li>
+          <li class="done"><span class="dot">&#10003;</span><div>Water tube and tray in place</div></li>
+          <li class="done"><span class="dot">&#10003;</span><div>ESP32 control logic running</div></li>
+          <li class="next"><span class="dot">&hellip;</span><div>Performance testing<small>Next step</small></div></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Test results</h3>
+        <table class="results" style="margin-top:.8rem">
+          <tr><th>Measurement</th><th>Result</th></tr>
+          <tr><td>Air temperature drop</td><td class="pending">Pending</td></tr>
+          <tr><td>Humidity change</td><td class="pending">Pending</td></tr>
+          <tr><td>Water used per hour</td><td class="pending">Pending</td></tr>
+          <tr><td>Wet pots vs. dry pots</td><td class="pending">Pending</td></tr>
+        </table>
+        <p class="honest">No cooling performance is claimed yet. This table will be filled with measured values once testing is complete.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:3rem">Planned test method</h3>
+    <ol class="protocol">
+      <li>Run the fans with dry pots first, to get a baseline.</li>
+      <li>Wet the pots, then log air temperature and humidity before and after the pot array at regular intervals.</li>
+      <li>Record water used over the same period.</li>
+      <li>Repeat at different times of day and weather, and report averages with the spread.</li>
+      <li>Check the sensor against a reference thermometer, because low-cost sensors can be off by a couple of degrees.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <h2>What comes after the first test</h2>
+    <ul class="road">
+      <li><b>Measure and publish</b><span>Share the logged data and the method, including results that disappoint.</span></li>
+      <li><b>Tune airflow and water flow</b><span>Find how fan speed and drip rate change the result.</span></li>
+      <li><b>Automate with sensor feedback</b><span>Let the ESP32 switch fans and water according to the readings.</span></li>
+      <li><b>Try other clay and pot shapes</b><span>Compare porosity, wall thickness and mouth size.</span></li>
+      <li><b>Add live monitoring</b><span>Stream readings over Wi-Fi to a simple dashboard.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="alt" id="team">
+  <div class="wrap">
+    <h2>The team</h2>
+    <div class="team-grid">
+      <img src="images/team.webp" alt="Four team members in blue blazers standing behind the ClayBreeze prototype in its tray." loading="lazy">
+      <div class="people">
+        <div class="person"><b>Group 17</b><span>Sanjivani University Makerspace, Mechanical Engineering</span></div>
+        <div class="person"><b>Tanmay Nilesh Pendbhaje</b><span>FY B.Tech Mechanical Engineering</span></div>
+        <!-- Add teammates here: copy the block above -->
+        <div class="person"><b>Dr. Kiran Wakchaure</b><span>Project guide</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ClayBreeze &middot; Group 17 &middot; Sanjivani University Makerspace</span>
+    <a href="https://github.com/tanmay-np/Claybreeze-Sustainable-Air-Cooling" rel="noopener">View source on GitHub</a>
+  </div>
+</footer>
+
+<dialog id="lb" aria-label="Enlarged image">
+  <button type="button" id="lbClose">Close</button>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script>
+/* build stages */
+const stages=[
+  {t:"Design",s:"CAD frame",img:"images/cad-frame.webp",alt:"SolidWorks model of the bare frame.",txt:"The frame was modelled in SolidWorks from 20 mm square tube, with a stepped rear section for the fans."},
+  {t:"Cut and weld",s:"Bare frame",img:"images/frame-bare.webp",alt:"Bare welded steel frame on the workshop floor.",txt:"Tubes were cut to size and welded into the first frame in the university workshop."},
+  {t:"Fit the rods",s:"Pot supports",img:"images/frame-rods-workshop.webp",alt:"Frame with six rods fitted across it.",txt:"Six rods were fitted across the frame, one per row. The pots sit on them."},
+  {t:"Paint and fans",s:"Rear airflow",img:"images/painted-fans-front.webp",alt:"Painted frame with two white fans at the rear.",txt:"The frame was painted grey and two fans were mounted at the rear to push air forward."},
+  {t:"Mount the pots",s:"30 clay pots",img:"images/pots-front-clear.webp",alt:"Front view of 30 clay pots on the frame.",txt:"Thirty unglazed clay pots were threaded onto the rods, six rows of five, with the fans directly behind them."},
+  {t:"Wire the controller",s:"ESP32 box",img:"images/electronics-box.webp",alt:"Open enclosure with ESP32, sensor and relay modules.",txt:"The ESP32, a sensor and relay modules went into a laser-cut enclosure, away from the wet side."},
+  {t:"Add water",s:"Finished unit",img:"images/assembled-tray-c.webp",alt:"Finished unit in its grey tray with a water tube.",txt:"The unit stands in a tray. A tube along the top supplies water, and the excess collects below."}
+];
+const list=document.getElementById('stages'),img=document.getElementById('stageImg'),ttl=document.getElementById('stageTitle'),txt=document.getElementById('stageText');
+function show(i){
+  const s=stages[i];
+  img.src=s.img;img.alt=s.alt;ttl.textContent=(i+1)+". "+s.t;txt.textContent=s.txt;
+  [...list.children].forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+}
+stages.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.className='stage';b.setAttribute('role','tab');
+  b.innerHTML='<img src="'+s.img+'" alt="" loading="lazy"><span><strong>'+(i+1)+'. '+s.t+'</strong><small>'+s.s+'</small></span>';
+  b.addEventListener('click',()=>show(i));
+  b.addEventListener('keydown',e=>{
+    let n=i;
+    if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(i+1)%stages.length;
+    else if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(i-1+stages.length)%stages.length;
+    else return;
+    e.preventDefault();show(n);list.children[n].focus();
+  });
+  list.appendChild(b);
+});
+show(0);
+
+/* climate calculator */
+const $=id=>document.getElementById(id);
+function psat(T){return 0.61094*Math.exp(17.625*T/(T+243.04))}      // kPa (Magnus)
+function wetBulb(T,RH){                                              // Stull 2011
+  return T*Math.atan(0.151977*Math.sqrt(RH+8.313659))+Math.atan(T+RH)-Math.atan(RH-1.676331)
+        +0.00391838*Math.pow(RH,1.5)*Math.atan(0.023101*RH)-4.686035;
+}
+function calc(){
+  const T=+$('t').value,RH=+$('rh').value,ef=+$('ef').value/100,P=101.325;
+  $('tO').textContent=T+" °C";$('rhO').textContent=RH+" %";$('efO').textContent=Math.round(ef*100)+" %";
+  const Tw=wetBulb(T,RH),T2=T-ef*(T-Tw);
+  const Pv=psat(T)*RH/100,W=0.622*Pv/(P-Pv),h=1.006*T+W*(2501+1.86*T);
+  const W2=(h-1.006*T2)/(2501+1.86*T2),Pv2=W2*P/(0.622+W2),RH2=Math.min(100,100*Pv2/psat(T2));
+  $('outT').textContent=T2.toFixed(1)+" °C";
+  $('wb').textContent=Tw.toFixed(1)+" °C";
+  $('drop').textContent=(T-T2).toFixed(1)+" °C";
+  $('rhOut').textContent=Math.round(RH2)+" %";
+  $('lblL').textContent=Tw.toFixed(1)+" °C wet-bulb";$('lblR').textContent=T+" °C room air";
+  $('mark').style.left=(100*(T2-Tw)/Math.max(T-Tw,0.001))+"%";
+  const gap=T-Tw;
+  $('verdict').textContent=gap>=8?"Large room to cool. Dry air like this suits evaporative cooling well."
+    :gap>=4?"Moderate room to cool. Expect a noticeable but limited drop."
+    :"Little room to cool. In humid air this mostly adds moisture rather than comfort.";
+}
+['t','rh','ef'].forEach(id=>$(id).addEventListener('input',calc));calc();
+
+/* hero video: respect reduced motion */
+const hv=$('heroVid');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){hv.removeAttribute('autoplay');hv.pause();hv.controls=true}
+
+/* lightbox */
+const lb=$('lb'),lbImg=$('lbImg'),lbCap=$('lbCap');
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.tagName==='IMG'&&t.matches('.shots img,.gal img,.team-grid img,.stage-main img,.elec img')){
+    lbImg.src=t.src;lbImg.alt=t.alt;lbCap.textContent=t.alt;lb.showModal();
+  }
+});
+$('lbClose').onclick=()=>lb.close();
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+</script>
+</body>
+</html>
